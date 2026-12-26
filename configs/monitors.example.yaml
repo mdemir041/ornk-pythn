@@ -1,0 +1,61 @@
+# PulseWatch Example Configuration
+# Validate with: pulsewatch validate --config configs/monitors.example.yaml
+# Run once with: pulsewatch check --config configs/monitors.example.yaml
+
+settings:
+  db_path: data/pulsewatch.db
+  max_concurrency: 10
+  default_timeout_seconds: 15.0
+  default_retries: 2
+
+notifiers:
+  - name: terminal
+    type: console
+    enabled: true
+  - name: audit-log
+    type: file
+    enabled: true
+    path: data/alerts.jsonl
+  # - name: ops-webhook
+  #   type: webhook
+  #   enabled: false
+  #   url: https://example.com/webhooks/pulsewatch
+  #   format: generic # generic | slack | discord
+  #   secret: ${PULSEWATCH_WEBHOOK_SECRET}
+  #   timeout_seconds: 10.0
+
+monitors:
+  - id: python-org-uptime
+    name: Python.org Availability
+    url: https://www.python.org/
+    kind: uptime
+    interval_seconds: 60
+    timeout_seconds: 10.0
+    expected_status: 200
+    max_latency_ms: 2000.0
+    required_keyword: Python
+    cooldown_seconds: 300
+    tags: [production, web]
+
+  - id: pypi-status-content
+    name: PyPI Status Summary
+    url: https://status.python.org/
+    kind: content
+    interval_seconds: 180
+    selector: ".status-container, .page-status, h1"
+    ignore_whitespace: true
+    cooldown_seconds: 600
+    tags: [status, content]
+
+  - id: sample-json-price
+    name: Example API Price Watch
+    url: https://api.example.com/v1/products/laptop-pro
+    kind: price
+    enabled: false
+    interval_seconds: 300
+    json_path: data.pricing.current_amount
+    currency: USD
+    target_price: 1200.0
+    min_change_percent: 5.0
+    cooldown_seconds: 1800
+    tags: [pricing, deal]
